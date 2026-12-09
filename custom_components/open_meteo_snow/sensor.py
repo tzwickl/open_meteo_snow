@@ -13,7 +13,13 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfLength
+from homeassistant.const import (
+    PERCENTAGE,
+    UnitOfLength,
+    UnitOfPrecipitationDepth,
+    UnitOfSpeed,
+    UnitOfTemperature,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -51,12 +57,22 @@ def _get_current_hour_index(data: dict[str, Any]) -> int | None:
     return len(times) - 1
 
 
+def _get_daily_value(
+    data: dict[str, Any],
+    field: str,
+    day_index: int,
+    decimals: int = 2,
+) -> float | None:
+    """Return a daily numeric value for the given field and day index."""
+    values: list[float | None] = data.get("daily", {}).get(field, [])
+    if day_index >= len(values) or values[day_index] is None:
+        return None
+    return round(float(values[day_index]), decimals)
+
+
 def _get_daily_snowfall(data: dict[str, Any], day_index: int) -> float | None:
     """Return daily snowfall sum in cm for the given day index."""
-    sums: list[float | None] = data.get("daily", {}).get("snowfall_sum", [])
-    if day_index >= len(sums) or sums[day_index] is None:
-        return None
-    return round(float(sums[day_index]), 2)
+    return _get_daily_value(data, "snowfall_sum", day_index, decimals=2)
 
 
 def _get_daily_forecast_attributes(data: dict[str, Any]) -> dict[str, Any]:
@@ -67,36 +83,54 @@ def _get_daily_forecast_attributes(data: dict[str, Any]) -> dict[str, Any]:
     return {"forecast": dict(zip(dates, sums, strict=False))}
 
 
-def _sum_next_hours(data: dict[str, Any], hours: int) -> float | None:
-    """Sum hourly snowfall in cm for the next N hours from the current hour."""
+def _sum_next_hours(
+    data: dict[str, Any],
+    hours: int,
+    field: str = "snowfall",
+) -> float | None:
+    """Sum hourly values for the next N hours from the current hour."""
     start_idx = _get_current_hour_index(data)
     if start_idx is None:
         return None
 
-    snowfall: list[float | None] = data.get("hourly", {}).get("snowfall", [])
-    window = [val for val in snowfall[start_idx : start_idx + hours] if val is not None]
+    values: list[float | None] = data.get("hourly", {}).get(field, [])
+    window = [val for val in values[start_idx : start_idx + hours] if val is not None]
     if not window:
         return None
     return round(sum(window), 2)
 
 
-def _get_current_snow_depth_cm(data: dict[str, Any]) -> float | None:
-    """Return current hour snow depth converted from meters to cm."""
+def _get_current_hourly_value(
+    data: dict[str, Any],
+    field: str,
+    scale: float = 1.0,
+    decimals: int | None = 1,
+) -> float | int | None:
+    """Return current hour's value for an hourly field, optionally scaled."""
     idx = _get_current_hour_index(data)
     if idx is None:
         return None
 
-    depths: list[float | None] = data.get("hourly", {}).get("snow_depth", [])
-    if idx >= len(depths) or depths[idx] is None:
+    values: list[float | int | None] = data.get("hourly", {}).get(field, [])
+    if idx >= len(values) or values[idx] is None:
         return None
-    return round(float(depths[idx]) * 100.0, 1)
+    val = float(values[idx]) * scale
+    if decimals is None:
+        return int(round(val))
+    return round(val, decimals)
+
+
+def _get_current_snow_depth_cm(data: dict[str, Any]) -> float | None:
+    """Return current hour snow depth converted from meters to cm."""
+    val = _get_current_hourly_value(data, "snow_depth", scale=100.0, decimals=1)
+    return float(val) if val is not None else None
 
 
 @dataclass(frozen=True, kw_only=True)
 class OpenMeteoSnowSensorEntityDescription(SensorEntityDescription):
     """Describe an Open-Meteo Snow Forecast sensor."""
 
-    value_fn: Callable[[dict[str, Any]], float | None]
+    value_fn: Callable[[dict[str, Any]], float | int | None]
     attr_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
 
 
@@ -146,6 +180,102 @@ SENSOR_DESCRIPTIONS: tuple[OpenMeteoSnowSensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:ruler",
         value_fn=_get_current_snow_depth_cm,
+    ),
+    OpenMeteoSnowSensorEntityDescription(
+        key="freezing_level_height",
+        translation_key="freezing_level_height",
+        native_unit_of_measurement=UnitOfLength.METERS,
+        device_class=SensorDeviceClass.DISTANCE,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:thermometer-chevron-down",
+        value_fn=lambda data: _get_current_hourly_value(
+            data, "freezing_level_height", decimals=0
+        ),
+    ),
+    OpenMeteoSnowSensorEntityDescription(
+        key="temperature",
+        translation_key="temperature",
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:thermometer",
+        value_fn=lambda data: _get_current_hourly_value(data, "temperature_2m"),
+    ),
+    OpenMeteoSnowSensorEntityDescription(
+        key="apparent_temperature",
+        translation_key="apparent_temperature",
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:thermometer-lines",
+        value_fn=lambda data: _get_current_hourly_value(data, "apparent_temperature"),
+    ),
+    OpenMeteoSnowSensorEntityDescription(
+        key="temperature_max_today",
+        translation_key="temperature_max_today",
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:thermometer-high",
+        value_fn=lambda data: _get_daily_value(
+            data, "temperature_2m_max", 0, decimals=1
+        ),
+    ),
+    OpenMeteoSnowSensorEntityDescription(
+        key="temperature_min_today",
+        translation_key="temperature_min_today",
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:thermometer-low",
+        value_fn=lambda data: _get_daily_value(
+            data, "temperature_2m_min", 0, decimals=1
+        ),
+    ),
+    OpenMeteoSnowSensorEntityDescription(
+        key="precipitation_next_24h",
+        translation_key="precipitation_next_24h",
+        native_unit_of_measurement=UnitOfPrecipitationDepth.MILLIMETERS,
+        device_class=SensorDeviceClass.PRECIPITATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:weather-rainy",
+        value_fn=lambda data: _sum_next_hours(data, 24, field="precipitation"),
+    ),
+    OpenMeteoSnowSensorEntityDescription(
+        key="precipitation_probability",
+        translation_key="precipitation_probability",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:weather-partly-snowy-rainy",
+        value_fn=lambda data: _get_current_hourly_value(
+            data, "precipitation_probability", decimals=None
+        ),
+    ),
+    OpenMeteoSnowSensorEntityDescription(
+        key="wind_speed",
+        translation_key="wind_speed",
+        native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR,
+        device_class=SensorDeviceClass.WIND_SPEED,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:weather-windy",
+        value_fn=lambda data: _get_current_hourly_value(data, "wind_speed_10m"),
+    ),
+    OpenMeteoSnowSensorEntityDescription(
+        key="wind_gusts",
+        translation_key="wind_gusts",
+        native_unit_of_measurement=UnitOfSpeed.KILOMETERS_PER_HOUR,
+        device_class=SensorDeviceClass.WIND_SPEED,
+        state_class=SensorStateClass.MEASUREMENT,
+        icon="mdi:weather-windy-variant",
+        value_fn=lambda data: _get_current_hourly_value(data, "wind_gusts_10m"),
+    ),
+    OpenMeteoSnowSensorEntityDescription(
+        key="weather_code",
+        translation_key="weather_code",
+        icon="mdi:weather-snowy-rainy",
+        value_fn=lambda data: _get_current_hourly_value(
+            data, "weather_code", decimals=None
+        ),
     ),
 )
 

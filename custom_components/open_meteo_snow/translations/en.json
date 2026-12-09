@@ -54,6 +54,36 @@
       },
       "snow_depth": {
         "name": "Current Snow Depth"
+      },
+      "freezing_level_height": {
+        "name": "Freezing Level Height"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "apparent_temperature": {
+        "name": "Feels Like Temperature"
+      },
+      "temperature_max_today": {
+        "name": "Max Temperature Today"
+      },
+      "temperature_min_today": {
+        "name": "Min Temperature Today"
+      },
+      "precipitation_next_24h": {
+        "name": "Expected Precipitation Next 24h"
+      },
+      "precipitation_probability": {
+        "name": "Precipitation Probability"
+      },
+      "wind_speed": {
+        "name": "Wind Speed"
+      },
+      "wind_gusts": {
+        "name": "Wind Gusts"
+      },
+      "weather_code": {
+        "name": "Weather Code"
       }
     }
   },

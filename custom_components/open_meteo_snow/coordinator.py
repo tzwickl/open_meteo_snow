@@ -41,8 +41,15 @@ async def async_fetch_snow_forecast(
     params: dict[str, str | int | float] = {
         "latitude": latitude,
         "longitude": longitude,
-        "hourly": "snowfall,snow_depth",
-        "daily": "snowfall_sum",
+        "hourly": (
+            "snowfall,snow_depth,freezing_level_height,temperature_2m,"
+            "apparent_temperature,precipitation,precipitation_probability,"
+            "weather_code,wind_speed_10m,wind_gusts_10m"
+        ),
+        "daily": (
+            "snowfall_sum,precipitation_sum,precipitation_probability_max,"
+            "temperature_2m_max,temperature_2m_min,weather_code"
+        ),
         "timezone": "auto",
         "forecast_days": FORECAST_DAYS,
     }

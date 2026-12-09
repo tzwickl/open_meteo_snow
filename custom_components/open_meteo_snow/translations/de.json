@@ -54,6 +54,36 @@
       },
       "snow_depth": {
         "name": "Aktuelle Schneehöhe"
+      },
+      "freezing_level_height": {
+        "name": "Nullgradgrenze"
+      },
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "apparent_temperature": {
+        "name": "Gefühlte Temperatur"
+      },
+      "temperature_max_today": {
+        "name": "Höchsttemperatur heute"
+      },
+      "temperature_min_today": {
+        "name": "Tiefsttemperatur heute"
+      },
+      "precipitation_next_24h": {
+        "name": "Erwarteter Niederschlag nächste 24 Std."
+      },
+      "precipitation_probability": {
+        "name": "Niederschlagswahrscheinlichkeit"
+      },
+      "wind_speed": {
+        "name": "Windgeschwindigkeit"
+      },
+      "wind_gusts": {
+        "name": "Windböen"
+      },
+      "weather_code": {
+        "name": "Wettercode"
       }
     }
   },

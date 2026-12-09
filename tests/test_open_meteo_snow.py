@@ -68,9 +68,23 @@ def _install_ha_stubs() -> None:
 
     class UnitOfLength:
         CENTIMETERS = "cm"
+        METERS = "m"
+
+    class UnitOfPrecipitationDepth:
+        MILLIMETERS = "mm"
+
+    class UnitOfSpeed:
+        KILOMETERS_PER_HOUR = "km/h"
+
+    class UnitOfTemperature:
+        CELSIUS = "°C"
 
     const.Platform = Platform
+    const.PERCENTAGE = "%"
     const.UnitOfLength = UnitOfLength
+    const.UnitOfPrecipitationDepth = UnitOfPrecipitationDepth
+    const.UnitOfSpeed = UnitOfSpeed
+    const.UnitOfTemperature = UnitOfTemperature
 
     sys.modules["homeassistant.core"].HomeAssistant = object
 
@@ -120,6 +134,8 @@ def _install_ha_stubs() -> None:
     class SensorDeviceClass:
         PRECIPITATION = "precipitation"
         DISTANCE = "distance"
+        TEMPERATURE = "temperature"
+        WIND_SPEED = "wind_speed"
 
     class SensorStateClass:
         MEASUREMENT = "measurement"
@@ -157,6 +173,7 @@ from custom_components.open_meteo_snow.coordinator import (  # noqa: E402
     async_fetch_snow_forecast,
 )
 from custom_components.open_meteo_snow.sensor import (  # noqa: E402
+    SENSOR_DESCRIPTIONS,
     _get_current_hour_index,
     _get_current_snow_depth_cm,
     _get_daily_forecast_attributes,
@@ -178,10 +195,20 @@ def _sample_payload() -> dict:
             "time": hours,
             "snowfall": snowfall,
             "snow_depth": snow_depth,
+            "freezing_level_height": [900.0] * 48,
+            "temperature_2m": [-1.5] * 48,
+            "apparent_temperature": [-5.2] * 48,
+            "precipitation": [0.5] * 48,
+            "precipitation_probability": [80] * 48,
+            "weather_code": [73] * 48,
+            "wind_speed_10m": [14.2] * 48,
+            "wind_gusts_10m": [28.7] * 48,
         },
         "daily": {
             "time": ["2026-12-09", "2026-12-10", "2026-12-11"],
             "snowfall_sum": [3.5, 1.2, 0.0],
+            "temperature_2m_max": [1.4, 2.0, 3.1],
+            "temperature_2m_min": [-4.2, -3.5, -2.0],
         },
     }
 
@@ -229,6 +256,24 @@ class TestSensorCalculations(unittest.TestCase):
             _get_daily_forecast_attributes(data),
             {"forecast": {"2026-12-09": 3.5, "2026-12-10": 1.2, "2026-12-11": 0.0}},
         )
+
+    def test_extra_winter_sensor_descriptions(self) -> None:
+        data = _sample_payload()
+        by_key = {desc.key: desc for desc in SENSOR_DESCRIPTIONS}
+        with patch(
+            "custom_components.open_meteo_snow.sensor.dt_util.utcnow",
+            return_value=datetime(2026, 12, 9, 9, 30, tzinfo=timezone.utc),
+        ):
+            self.assertEqual(by_key["freezing_level_height"].value_fn(data), 900.0)
+            self.assertEqual(by_key["temperature"].value_fn(data), -1.5)
+            self.assertEqual(by_key["apparent_temperature"].value_fn(data), -5.2)
+            self.assertEqual(by_key["temperature_max_today"].value_fn(data), 1.4)
+            self.assertEqual(by_key["temperature_min_today"].value_fn(data), -4.2)
+            self.assertEqual(by_key["precipitation_next_24h"].value_fn(data), 12.0)
+            self.assertEqual(by_key["precipitation_probability"].value_fn(data), 80)
+            self.assertEqual(by_key["wind_speed"].value_fn(data), 14.2)
+            self.assertEqual(by_key["wind_gusts"].value_fn(data), 28.7)
+            self.assertEqual(by_key["weather_code"].value_fn(data), 73)
 
 
 class TestCoordinatorApi(unittest.IsolatedAsyncioTestCase):
