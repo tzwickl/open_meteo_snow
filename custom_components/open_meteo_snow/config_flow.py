@@ -13,11 +13,19 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from .const import (
+    AVAILABLE_MODELS,
+    CONF_ELEVATION,
+    CONF_FORECAST_DAYS,
+    CONF_MODELS,
     CONF_UPDATE_INTERVAL,
+    DEFAULT_MODEL,
     DEFAULT_NAME,
     DEFAULT_UPDATE_INTERVAL_MINUTES,
     DOMAIN,
+    FORECAST_DAYS,
+    MAX_FORECAST_DAYS,
     MAX_UPDATE_INTERVAL_MINUTES,
+    MIN_FORECAST_DAYS,
     MIN_UPDATE_INTERVAL_MINUTES,
 )
 from .coordinator import CannotConnectError, async_fetch_snow_forecast
@@ -121,23 +129,36 @@ class OpenMeteoSnowOptionsFlow(OptionsFlow):
             latitude = float(location[CONF_LATITUDE])
             longitude = float(location[CONF_LONGITUDE])
             update_interval = int(user_input[CONF_UPDATE_INTERVAL])
+            forecast_days = int(user_input[CONF_FORECAST_DAYS])
+            raw_elevation = user_input.get(CONF_ELEVATION)
+            elevation = int(raw_elevation) if raw_elevation is not None else None
+            models = user_input.get(CONF_MODELS, DEFAULT_MODEL)
 
             try:
-                await async_fetch_snow_forecast(self.hass, latitude, longitude)
+                await async_fetch_snow_forecast(
+                    self.hass,
+                    latitude,
+                    longitude,
+                    forecast_days=forecast_days,
+                    elevation=elevation,
+                    models=models,
+                )
             except CannotConnectError:
                 errors["base"] = "cannot_connect"
             except Exception:
                 _LOGGER.exception("Unexpected error updating Open-Meteo Snow Forecast options")
                 errors["base"] = "unknown"
             else:
-                return self.async_create_entry(
-                    title="",
-                    data={
-                        CONF_LATITUDE: latitude,
-                        CONF_LONGITUDE: longitude,
-                        CONF_UPDATE_INTERVAL: update_interval,
-                    },
-                )
+                options_data: dict[str, Any] = {
+                    CONF_LATITUDE: latitude,
+                    CONF_LONGITUDE: longitude,
+                    CONF_UPDATE_INTERVAL: update_interval,
+                    CONF_FORECAST_DAYS: forecast_days,
+                    CONF_MODELS: models,
+                }
+                if elevation is not None:
+                    options_data[CONF_ELEVATION] = elevation
+                return self.async_create_entry(title="", data=options_data)
 
         current_lat = self._config_entry.options.get(
             CONF_LATITUDE,
@@ -150,6 +171,21 @@ class OpenMeteoSnowOptionsFlow(OptionsFlow):
         current_interval = self._config_entry.options.get(
             CONF_UPDATE_INTERVAL,
             DEFAULT_UPDATE_INTERVAL_MINUTES,
+        )
+        current_forecast_days = self._config_entry.options.get(
+            CONF_FORECAST_DAYS,
+            FORECAST_DAYS,
+        )
+        current_elevation = self._config_entry.options.get(CONF_ELEVATION)
+        current_models = self._config_entry.options.get(CONF_MODELS, DEFAULT_MODEL)
+
+        elevation_key = (
+            vol.Optional(
+                CONF_ELEVATION,
+                description={"suggested_value": current_elevation},
+            )
+            if current_elevation is not None
+            else vol.Optional(CONF_ELEVATION)
         )
 
         schema = vol.Schema(
@@ -165,6 +201,37 @@ class OpenMeteoSnowOptionsFlow(OptionsFlow):
                         step=1,
                         unit_of_measurement="min",
                         mode=selector.NumberSelectorMode.SLIDER,
+                    )
+                ),
+                vol.Required(
+                    CONF_FORECAST_DAYS,
+                    default=current_forecast_days,
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=MIN_FORECAST_DAYS,
+                        max=MAX_FORECAST_DAYS,
+                        step=1,
+                        unit_of_measurement="d",
+                        mode=selector.NumberSelectorMode.SLIDER,
+                    )
+                ),
+                elevation_key: selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=-500,
+                        max=9000,
+                        step=1,
+                        unit_of_measurement="m",
+                        mode=selector.NumberSelectorMode.BOX,
+                    )
+                ),
+                vol.Required(
+                    CONF_MODELS,
+                    default=current_models,
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=AVAILABLE_MODELS,
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                        translation_key="models",
                     )
                 ),
             }

@@ -29,7 +29,15 @@
         "description": "Update the forecast coordinates and polling interval.",
         "data": {
           "location": "Location",
-          "update_interval": "Update interval (minutes)"
+          "update_interval": "Update interval (minutes)",
+          "forecast_days": "Forecast days",
+          "elevation": "Elevation (optional)",
+          "models": "Weather model"
+        },
+        "data_description": {
+          "forecast_days": "Number of forecast days to fetch (1 to 16).",
+          "elevation": "Custom elevation in meters (leave blank for automatic elevation).",
+          "models": "Select a specific NWP weather model or use Best Match."
         }
       }
     },
@@ -90,6 +98,20 @@
   "exceptions": {
     "cannot_connect": {
       "message": "Failed to connect to the Open-Meteo API."
+    }
+  },
+  "selector": {
+    "models": {
+      "options": {
+        "best_match": "Best Match (Automatic)",
+        "icon_d2": "DWD ICON-D2 (Central Europe, 2 km)",
+        "icon_eu": "DWD ICON-EU (Europe, 7 km)",
+        "icon_seamless": "DWD ICON Seamless",
+        "ecmwf_ifs": "ECMWF IFS",
+        "ecmwf_ifs025": "ECMWF IFS 0.25°",
+        "gfs_seamless": "NOAA GFS Seamless (Global)",
+        "meteofrance_seamless": "Météo-France Seamless"
+      }
     }
   }
 }

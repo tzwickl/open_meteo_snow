@@ -29,7 +29,15 @@
         "description": "Aktualisiere den Vorhersage-Standort und das Abfrageintervall.",
         "data": {
           "location": "Standort",
-          "update_interval": "Aktualisierungsintervall (Minuten)"
+          "update_interval": "Aktualisierungsintervall (Minuten)",
+          "forecast_days": "Vorhersagetage",
+          "elevation": "Höhe (optional)",
+          "models": "Wettermodell"
+        },
+        "data_description": {
+          "forecast_days": "Anzahl der abzurufenden Vorhersagetage (1 bis 16).",
+          "elevation": "Benutzerdefinierte Höhe in Metern (leer lassen für automatische Höhe).",
+          "models": "Wähle ein bestimmtes Wettermodell oder Best Match."
         }
       }
     },
@@ -90,6 +98,20 @@
   "exceptions": {
     "cannot_connect": {
       "message": "Verbindung zur Open-Meteo-API fehlgeschlagen."
+    }
+  },
+  "selector": {
+    "models": {
+      "options": {
+        "best_match": "Best Match (Automatisch)",
+        "icon_d2": "DWD ICON-D2 (Mitteleuropa, 2 km)",
+        "icon_eu": "DWD ICON-EU (Europa, 7 km)",
+        "icon_seamless": "DWD ICON Seamless",
+        "ecmwf_ifs": "ECMWF IFS",
+        "ecmwf_ifs025": "ECMWF IFS 0.25°",
+        "gfs_seamless": "NOAA GFS Seamless (Global)",
+        "meteofrance_seamless": "Météo-France Seamless"
+      }
     }
   }
 }

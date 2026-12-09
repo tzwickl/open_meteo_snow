@@ -308,6 +308,39 @@ class TestCoordinatorApi(unittest.IsolatedAsyncioTestCase):
         ):
             result = await async_fetch_snow_forecast(MagicMock(), 48.1, 11.5)
         self.assertEqual(result, payload)
+        sent_params = mock_session.get.call_args.kwargs["params"]
+        self.assertEqual(sent_params["forecast_days"], 3)
+        self.assertNotIn("elevation", sent_params)
+        self.assertNotIn("models", sent_params)
+
+    async def test_fetch_with_custom_options(self) -> None:
+        payload = _sample_payload()
+        mock_resp = MagicMock()
+        mock_resp.status = 200
+        mock_resp.json = AsyncMock(return_value=payload)
+        mock_cm = MagicMock()
+        mock_cm.__aenter__ = AsyncMock(return_value=mock_resp)
+        mock_cm.__aexit__ = AsyncMock(return_value=False)
+
+        mock_session = MagicMock()
+        mock_session.get.return_value = mock_cm
+
+        with patch(
+            "custom_components.open_meteo_snow.coordinator.async_get_clientsession",
+            return_value=mock_session,
+        ):
+            await async_fetch_snow_forecast(
+                MagicMock(),
+                47.3,
+                11.4,
+                forecast_days=10,
+                elevation=1850,
+                models="icon_d2",
+            )
+        sent_params = mock_session.get.call_args.kwargs["params"]
+        self.assertEqual(sent_params["forecast_days"], 10)
+        self.assertEqual(sent_params["elevation"], 1850)
+        self.assertEqual(sent_params["models"], "icon_d2")
 
     async def test_fetch_http_error_raises(self) -> None:
         mock_resp = MagicMock()

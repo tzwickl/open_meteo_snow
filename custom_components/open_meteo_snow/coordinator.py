@@ -18,7 +18,11 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .const import (
     API_TIMEOUT_SECONDS,
     API_URL,
+    CONF_ELEVATION,
+    CONF_FORECAST_DAYS,
+    CONF_MODELS,
     CONF_UPDATE_INTERVAL,
+    DEFAULT_MODEL,
     DEFAULT_UPDATE_INTERVAL_MINUTES,
     DOMAIN,
     FORECAST_DAYS,
@@ -35,6 +39,9 @@ async def async_fetch_snow_forecast(
     hass: HomeAssistant,
     latitude: float,
     longitude: float,
+    forecast_days: int = FORECAST_DAYS,
+    elevation: int | float | None = None,
+    models: str | None = None,
 ) -> dict[str, Any]:
     """Fetch snow forecast data from the Open-Meteo Forecast API."""
     session = async_get_clientsession(hass)
@@ -51,8 +58,12 @@ async def async_fetch_snow_forecast(
             "temperature_2m_max,temperature_2m_min,weather_code"
         ),
         "timezone": "auto",
-        "forecast_days": FORECAST_DAYS,
+        "forecast_days": forecast_days,
     }
+    if elevation is not None:
+        params["elevation"] = elevation
+    if models and models != DEFAULT_MODEL:
+        params["models"] = models
     timeout = aiohttp.ClientTimeout(total=API_TIMEOUT_SECONDS)
 
     try:
@@ -89,6 +100,14 @@ class OpenMeteoSnowDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         update_interval_minutes: int = config_entry.options.get(
             CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL_MINUTES
         )
+        self.forecast_days: int = int(
+            config_entry.options.get(CONF_FORECAST_DAYS, FORECAST_DAYS)
+        )
+        raw_elevation = config_entry.options.get(CONF_ELEVATION)
+        self.elevation: int | None = (
+            int(raw_elevation) if raw_elevation is not None else None
+        )
+        self.models: str = config_entry.options.get(CONF_MODELS, DEFAULT_MODEL)
 
         super().__init__(
             hass,
@@ -105,6 +124,9 @@ class OpenMeteoSnowDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.hass,
                 self.latitude,
                 self.longitude,
+                forecast_days=self.forecast_days,
+                elevation=self.elevation,
+                models=self.models,
             )
         except CannotConnectError as err:
             raise UpdateFailed(str(err)) from err
