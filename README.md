@@ -1,14 +1,18 @@
-# Open-Meteo Snow Forecast
+# <img src="https://raw.githubusercontent.com/tzwickl/open_meteo_snow/main/custom_components/open_meteo_snow/brand/icon.png" height="48" align="absmiddle"> Open-Meteo Snow Forecast
 
 [![Validate](https://github.com/tzwickl/open_meteo_snow/actions/workflows/validate.yml/badge.svg)](https://github.com/tzwickl/open_meteo_snow/actions/workflows/validate.yml)
+[![HACS](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![GitHub Release](https://img.shields.io/github/v/release/tzwickl/open_meteo_snow)](https://github.com/tzwickl/open_meteo_snow/releases)
 
 A Home Assistant custom integration that fetches hourly and daily snow forecast data from the free, keyless [Open-Meteo Forecast API](https://open-meteo.com/).
 
 ## Features
 
-- **No API key required** — uses the public Open-Meteo Forecast API.
-- **UI configuration & options flow** — pre-fills your Home Assistant latitude and longitude, validates connectivity during setup, and lets you adjust coordinates and polling interval (15–180 minutes) from the UI.
+- **No API key required** — uses the public Open-Meteo Forecast API (`cloud_polling`).
+- **Interactive map picker & defaults** — pre-fills your configured Home Assistant location name and coordinates (`latitude` / `longitude`) with an interactive map picker.
+- **Options flow** — adjust location and polling interval (`15–180` minutes, default `30` min) from the UI without removing the integration.
 - **Hourly & daily snow metrics** — tracks snowfall for today, tomorrow, the next 6 hours, the next 24 hours, and current snow depth.
+- **Translations** — includes English (`en`) and German (`de`).
 
 ## Entities
 
@@ -24,16 +28,16 @@ All sensors are grouped under a single **Open-Meteo** service device per configu
 
 ## Installation
 
-### Option 1: HACS Custom Repository
+### Option 1: HACS (Recommended)
 
-1. Open **HACS** in Home Assistant.
-2. Click the three-dots menu in the top right and select **Custom repositories**.
-3. Add the repository URL `https://github.com/tzwickl/open_meteo_snow` with category **Integration**.
-4. Search for **Open-Meteo Snow Forecast** and click **Download**.
-5. Restart Home Assistant.
-6. Go to **Settings -> Devices & services -> Add integration** and search for **Open-Meteo Snow Forecast**.
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tzwickl&repository=open_meteo_snow&category=integration)
 
-### Option 2: Local Manual Installation (Symlink or Copy)
+1. Open **HACS** in Home Assistant → **Integrations** → three-dots menu → **Custom repositories**.
+2. Add `https://github.com/tzwickl/open_meteo_snow` with category **Integration**.
+3. Search for **Open-Meteo Snow Forecast** and click **Download**.
+4. Restart Home Assistant.
+
+### Option 2: Manual Installation
 
 1. Copy or symlink `custom_components/open_meteo_snow` into your Home Assistant `config/custom_components/` directory:
 
@@ -43,7 +47,7 @@ All sensors are grouped under a single **Open-Meteo** service device per configu
    ln -sfn /home/tzwickl/documents/projects/controllers/home_assistant/custom_components_repos/open_meteo_snow/custom_components/open_meteo_snow /home/homeassistant/.homeassistant/custom_components/open_meteo_snow
    ```
 
-   Or copy instead of symlinking:
+   Or copy directly:
 
    ```bash
    mkdir -p /home/homeassistant/.homeassistant/custom_components
@@ -51,4 +55,13 @@ All sensors are grouped under a single **Open-Meteo** service device per configu
    ```
 
 2. Restart Home Assistant.
-3. Go to **Settings -> Devices & services -> Add integration** and search for **Open-Meteo Snow Forecast**.
+
+## Configuration
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=open_meteo_snow)
+
+Go to **Settings → Devices & services → Add integration**, search for **Open-Meteo Snow Forecast**, pick your location on the map, and submit.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
