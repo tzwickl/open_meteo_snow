@@ -10,8 +10,8 @@ A Home Assistant custom integration that fetches hourly and daily snow forecast 
 
 - **No API key required** — uses the public Open-Meteo Forecast API (`cloud_polling`).
 - **Interactive map picker & defaults** — pre-fills your configured Home Assistant location name and coordinates (`latitude` / `longitude`) with an interactive map picker.
-- **Options flow** — adjust location and polling interval (`15–180` minutes, default `30` min) from the UI without removing the integration.
-- **Hourly & daily snow metrics** — tracks snowfall for today, tomorrow, the next 6 hours, the next 24 hours, and current snow depth.
+- **Options flow** — adjust location, polling interval (`15–180` minutes, default `30` min), forecast days (`1–16`), optional custom elevation (`m`), and weather model (`best_match`, `icon_d2`, `icon_eu`, `ecmwf_ifs`, `gfs_seamless`, etc.) from the UI.
+- **Hourly & daily snow & winter metrics** — 5 core snow sensors enabled by default plus 10 optional winter weather sensors (disabled by default).
 - **Translations** — includes English (`en`) and German (`de`).
 
 ## Entities
@@ -25,6 +25,23 @@ All sensors are grouped under a single **Open-Meteo** service device per configu
 | **Expected Snowfall Next 6h** | `snowfall_next_6h` | `cm` | `precipitation` | Sum of hourly snowfall over the next 6 hours starting from the current local hour. |
 | **Expected Snowfall Next 24h** | `snowfall_next_24h` | `cm` | `precipitation` | Sum of hourly snowfall over the next 24 hours starting from the current local hour. |
 | **Current Snow Depth** | `snow_depth` | `cm` | `distance` | Current hour's snow depth converted from meters to centimeters. |
+
+### Optional Sensors (Disabled by Default)
+
+Enable any of these in **Settings → Devices & services → Open-Meteo Snow Forecast → Entities**:
+
+| Entity | Key | Unit | Device Class | Description |
+| --- | --- | --- | --- | --- |
+| **Freezing Level Height** | `freezing_level_height` | `m` | `distance` | Current hour's 0 °C altitude. |
+| **Temperature** | `temperature` | `°C` | `temperature` | Current hour's 2 m air temperature. |
+| **Feels Like Temperature** | `apparent_temperature` | `°C` | `temperature` | Current hour's apparent temperature. |
+| **Max Temperature Today** | `temperature_max_today` | `°C` | `temperature` | Forecasted daily maximum temperature today. |
+| **Min Temperature Today** | `temperature_min_today` | `°C` | `temperature` | Forecasted daily minimum temperature today. |
+| **Expected Precipitation Next 24h** | `precipitation_next_24h` | `mm` | `precipitation` | Sum of total precipitation over the next 24 hours. |
+| **Precipitation Probability** | `precipitation_probability` | `%` | — | Current hour's precipitation probability. |
+| **Wind Speed** | `wind_speed` | `km/h` | `wind_speed` | Current hour's 10 m wind speed. |
+| **Wind Gusts** | `wind_gusts` | `km/h` | `wind_speed` | Current hour's 10 m wind gusts. |
+| **Weather Code** | `weather_code` | — | — | Current hour's WMO weather code. |
 
 ## Installation
 
