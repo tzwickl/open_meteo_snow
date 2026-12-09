@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vorhersage-Standort auswählen",
+        "description": "Lege den Standort für die Open-Meteo-Schneevorhersage fest. Standardmäßig ist dein konfigurierter Home-Assistant-Standort vorausgefüllt.",
+        "data": {
+          "name": "Standortname",
+          "location": "Standort"
+        },
+        "data_description": {
+          "name": "Anzeigename für diesen Vorhersage-Standort (Standard ist dein Home-Assistant-Standortname).",
+          "location": "Wähle den Vorhersage-Standort auf der Karte aus oder gib Koordinaten ein (Standard ist dein Home-Assistant-Standort)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zur Open-Meteo-API fehlgeschlagen.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+    },
+    "abort": {
+      "already_configured": "Dieser Standort ist bereits konfiguriert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Open-Meteo-Schneevorhersage Optionen",
+        "description": "Aktualisiere den Vorhersage-Standort und das Abfrageintervall.",
+        "data": {
+          "location": "Standort",
+          "update_interval": "Aktualisierungsintervall (Minuten)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung zur Open-Meteo-API fehlgeschlagen.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "snowfall_today": {
+        "name": "Erwarteter Schneefall heute"
+      },
+      "snowfall_tomorrow": {
+        "name": "Erwarteter Schneefall morgen"
+      },
+      "snowfall_next_6h": {
+        "name": "Erwarteter Schneefall nächste 6 Std."
+      },
+      "snowfall_next_24h": {
+        "name": "Erwarteter Schneefall nächste 24 Std."
+      },
+      "snow_depth": {
+        "name": "Aktuelle Schneehöhe"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Verbindung zur Open-Meteo-API fehlgeschlagen."
+    }
+  }
+}

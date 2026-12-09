@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Select Forecast Location",
+        "description": "Specify the location for your Open-Meteo snow forecast. Pre-filled with your configured Home Assistant location.",
+        "data": {
+          "name": "Location name",
+          "location": "Location"
+        },
+        "data_description": {
+          "name": "Display name for this forecast location (defaults to your Home Assistant location name).",
+          "location": "Pick the forecast location on the map or enter coordinates (defaults to your Home Assistant location)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the Open-Meteo API.",
+      "unknown": "Unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This location is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Open-Meteo Snow Forecast Options",
+        "description": "Update the forecast coordinates and polling interval.",
+        "data": {
+          "location": "Location",
+          "update_interval": "Update interval (minutes)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the Open-Meteo API.",
+      "unknown": "Unexpected error occurred."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "snowfall_today": {
+        "name": "Expected Snowfall Today"
+      },
+      "snowfall_tomorrow": {
+        "name": "Expected Snowfall Tomorrow"
+      },
+      "snowfall_next_6h": {
+        "name": "Expected Snowfall Next 6h"
+      },
+      "snowfall_next_24h": {
+        "name": "Expected Snowfall Next 24h"
+      },
+      "snow_depth": {
+        "name": "Current Snow Depth"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Failed to connect to the Open-Meteo API."
+    }
+  }
+}
