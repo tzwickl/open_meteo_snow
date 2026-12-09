@@ -150,6 +150,7 @@ def _install_ha_stubs() -> None:
         device_class: str | None = None
         state_class: str | None = None
         icon: str | None = None
+        entity_registry_enabled_default: bool = True
 
     class SensorEntity:
         pass
@@ -274,6 +275,16 @@ class TestSensorCalculations(unittest.TestCase):
             self.assertEqual(by_key["wind_speed"].value_fn(data), 14.2)
             self.assertEqual(by_key["wind_gusts"].value_fn(data), 28.7)
             self.assertEqual(by_key["weather_code"].value_fn(data), 73)
+
+        core_keys = {
+            "snowfall_today",
+            "snowfall_tomorrow",
+            "snowfall_next_6h",
+            "snowfall_next_24h",
+            "snow_depth",
+        }
+        for key, desc in by_key.items():
+            self.assertEqual(desc.entity_registry_enabled_default, key in core_keys)
 
 
 class TestCoordinatorApi(unittest.IsolatedAsyncioTestCase):

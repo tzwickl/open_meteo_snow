@@ -188,6 +188,7 @@ SENSOR_DESCRIPTIONS: tuple[OpenMeteoSnowSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.DISTANCE,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:thermometer-chevron-down",
+        entity_registry_enabled_default=False,
         value_fn=lambda data: _get_current_hourly_value(
             data, "freezing_level_height", decimals=0
         ),
@@ -199,6 +200,7 @@ SENSOR_DESCRIPTIONS: tuple[OpenMeteoSnowSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:thermometer",
+        entity_registry_enabled_default=False,
         value_fn=lambda data: _get_current_hourly_value(data, "temperature_2m"),
     ),
     OpenMeteoSnowSensorEntityDescription(
@@ -208,6 +210,7 @@ SENSOR_DESCRIPTIONS: tuple[OpenMeteoSnowSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:thermometer-lines",
+        entity_registry_enabled_default=False,
         value_fn=lambda data: _get_current_hourly_value(data, "apparent_temperature"),
     ),
     OpenMeteoSnowSensorEntityDescription(
@@ -217,6 +220,7 @@ SENSOR_DESCRIPTIONS: tuple[OpenMeteoSnowSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:thermometer-high",
+        entity_registry_enabled_default=False,
         value_fn=lambda data: _get_daily_value(
             data, "temperature_2m_max", 0, decimals=1
         ),
@@ -228,6 +232,7 @@ SENSOR_DESCRIPTIONS: tuple[OpenMeteoSnowSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:thermometer-low",
+        entity_registry_enabled_default=False,
         value_fn=lambda data: _get_daily_value(
             data, "temperature_2m_min", 0, decimals=1
         ),
@@ -239,6 +244,7 @@ SENSOR_DESCRIPTIONS: tuple[OpenMeteoSnowSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.PRECIPITATION,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:weather-rainy",
+        entity_registry_enabled_default=False,
         value_fn=lambda data: _sum_next_hours(data, 24, field="precipitation"),
     ),
     OpenMeteoSnowSensorEntityDescription(
@@ -247,6 +253,7 @@ SENSOR_DESCRIPTIONS: tuple[OpenMeteoSnowSensorEntityDescription, ...] = (
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:weather-partly-snowy-rainy",
+        entity_registry_enabled_default=False,
         value_fn=lambda data: _get_current_hourly_value(
             data, "precipitation_probability", decimals=None
         ),
@@ -258,6 +265,7 @@ SENSOR_DESCRIPTIONS: tuple[OpenMeteoSnowSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.WIND_SPEED,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:weather-windy",
+        entity_registry_enabled_default=False,
         value_fn=lambda data: _get_current_hourly_value(data, "wind_speed_10m"),
     ),
     OpenMeteoSnowSensorEntityDescription(
@@ -267,12 +275,14 @@ SENSOR_DESCRIPTIONS: tuple[OpenMeteoSnowSensorEntityDescription, ...] = (
         device_class=SensorDeviceClass.WIND_SPEED,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:weather-windy-variant",
+        entity_registry_enabled_default=False,
         value_fn=lambda data: _get_current_hourly_value(data, "wind_gusts_10m"),
     ),
     OpenMeteoSnowSensorEntityDescription(
         key="weather_code",
         translation_key="weather_code",
         icon="mdi:weather-snowy-rainy",
+        entity_registry_enabled_default=False,
         value_fn=lambda data: _get_current_hourly_value(
             data, "weather_code", decimals=None
         ),
