@@ -56,19 +56,11 @@ Enable any of these in **Settings → Devices & services → Open-Meteo Snow For
 
 ### Option 2: Manual Installation
 
-1. Copy or symlink `custom_components/open_meteo_snow` into your Home Assistant `config/custom_components/` directory:
+1. Download this repository and copy `custom_components/open_meteo_snow` into your Home Assistant `config/custom_components/` directory:
 
    ```bash
-   # Symlink (recommended for local development)
-   mkdir -p /home/homeassistant/.homeassistant/custom_components
-   ln -sfn /home/tzwickl/documents/projects/controllers/home_assistant/custom_components_repos/open_meteo_snow/custom_components/open_meteo_snow /home/homeassistant/.homeassistant/custom_components/open_meteo_snow
-   ```
-
-   Or copy directly:
-
-   ```bash
-   mkdir -p /home/homeassistant/.homeassistant/custom_components
-   cp -r /home/tzwickl/documents/projects/controllers/home_assistant/custom_components_repos/open_meteo_snow/custom_components/open_meteo_snow /home/homeassistant/.homeassistant/custom_components/
+   mkdir -p /config/custom_components
+   cp -r custom_components/open_meteo_snow /config/custom_components/
    ```
 
 2. Restart Home Assistant.
